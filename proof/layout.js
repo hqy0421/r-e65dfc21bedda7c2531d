@@ -1,9 +1,9 @@
 import { ARROWS, SIDES, rowCopy, venueIndex } from '../venue/model.js';
 
-const ROW_HEIGHT = 29;
-const ARROW_COLUMN = 27;
-const NUMBER_COLUMN = 29;
-const TEXT_PAD = 5;
+export const ROW_HEIGHT = 29;
+export const ARROW_COLUMN = 27;
+export const NUMBER_COLUMN = 29;
+export const TEXT_PAD = 5;
 
 export function escapeMarkup(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -11,7 +11,7 @@ export function escapeMarkup(value) {
   })[char]);
 }
 
-function measuredWidth(text, fontSize) {
+export function measuredWidth(text, fontSize) {
   let units = 0;
   for (const char of text) {
     if (/\p{Mark}/u.test(char)) continue;
@@ -46,8 +46,8 @@ export function composeFace(sign, side, points) {
     gap: sign.gap, copyWidth, rows };
 }
 
-export function faceSvg(layout) {
-  const { signId, side, width, height, margin, rows } = layout;
+export function facePlate(layout) {
+  const { width, height, margin, rows } = layout;
   const x = margin + ARROW_COLUMN + TEXT_PAD;
   const rowSvg = rows.map(row => {
     const { y, bottom, copy } = row;
@@ -63,10 +63,15 @@ export function faceSvg(layout) {
       '</g>'
     ].join('');
   });
+  return '<rect width="' + width + '" height="' + height + '" fill="#183e3e"/>' +
+    '<g font-family="system-ui, Noto Sans CJK SC, sans-serif" fill="#f9f4e9">' + rowSvg.join('') + '</g>';
+}
+
+export function faceSvg(layout) {
+  const { signId, side, width, height } = layout;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + 'mm" height="' + height +
     'mm" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + escapeMarkup(signId + ' ' + side) +
-    ' 面"><rect width="' + width + '" height="' + height + '" fill="#183e3e"/>' +
-    '<g font-family="system-ui, Noto Sans CJK SC, sans-serif" fill="#f9f4e9">' + rowSvg.join('') + '</g></svg>';
+    ' 面">' + facePlate(layout) + '</svg>';
 }
 
 export function signProofs(project) {

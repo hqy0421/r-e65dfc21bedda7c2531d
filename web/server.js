@@ -13,6 +13,7 @@ const assets = new Map([
   ['/workshop.js', ['workshop.js', 'text/javascript']],
   ['/patrol.js', ['patrol.js', 'text/javascript']],
   ['/print-batch.js', ['print-batch.js', 'text/javascript']],
+  ['/split.js', ['split.js', 'text/javascript']],
   ['/tickets.js', ['tickets.js', 'text/javascript']],
   ['/plate-review.js', ['plate-review.js', 'text/javascript']],
   ['/fixtures.js', ['fixtures.js', 'text/javascript']],

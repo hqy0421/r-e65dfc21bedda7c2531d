@@ -1,5 +1,6 @@
 import { showPatrol } from './patrol.js';
 import { showPrintBatch } from './print-batch.js';
+import { showSplit } from './split.js';
 import { showTickets } from './tickets.js';
 import { showOverview } from './plate-review.js';
 import { showFixtures } from './fixtures.js';
@@ -132,8 +133,8 @@ export function optionLabel(sign, sites) {
 
 export function openWorkshop(read) {
   const dialog = document.getElementById('workshop');
-  const tools = { patrol: showPatrol, batch: showPrintBatch, tickets: showTickets, 'plate-review': showOverview,
-    fixture: showFixtures, tags: showLocationTags };
+  const tools = { patrol: showPatrol, batch: showPrintBatch, split: showSplit, seam: showSplit,
+    tickets: showTickets, 'plate-review': showOverview, fixture: showFixtures, tags: showLocationTags };
   for (const control of document.querySelectorAll('[data-tool]')) {
     control.addEventListener('click', () => {
       const context = read();

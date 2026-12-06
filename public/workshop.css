@@ -241,6 +241,87 @@
 
 .page-fit .fit-plate.blocked { background: #f1d6c8; }
 
+.split-diagram {
+  border: 1px solid #c8d6cf;
+  border-radius: 6px;
+  background: #fffef7;
+  overflow: hidden;
+}
+
+.split-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.split-pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 10px;
+  margin-block: 8px;
+}
+
+.split-piece {
+  margin: 0;
+  padding: 9px;
+  border: 1px solid #c8d6cf;
+  border-radius: 7px;
+  background: #e9efe7;
+}
+
+.split-piece figcaption {
+  display: grid;
+  gap: 2px;
+  font-size: .8rem;
+  color: #33534a;
+  margin-bottom: 6px;
+}
+
+.split-piece-art {
+  background: #183e3e;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.split-piece-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.split-piece button {
+  margin-top: 7px;
+}
+
+.split-full-proofs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.split-full-proof {
+  margin: 0;
+  padding: 9px;
+  border: 1px solid #c8d6cf;
+  border-radius: 7px;
+  background: #e9efe7;
+}
+
+.split-full-proof figcaption {
+  font-size: .82rem;
+  color: #33534a;
+  margin-bottom: 6px;
+}
+
+.split-full-proof svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #183e3e;
+  border-radius: 4px;
+}
+
 @media (max-width: 640px) {
   .workshop { width: calc(100% - 14px); }
   .workshop > label { max-width: 100%; }

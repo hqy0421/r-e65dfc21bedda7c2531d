@@ -24,6 +24,8 @@ npm start
 
 可按物理通道安排巡检停点，暂时避开某些通道，并下载含随身物件、各站备注和路线图的当班巡检单。全馆复核一览可以从牌面行跳回工作区。车间出片单固定对应一个现场版本，用整面的毫米尺寸核对所选纸张。备件估算按实体牌核算面积、重量、封边和涂布，安装标签可续用上次剩余的纸格。
 
+**长牌拼切**解决长牌装不进一张车间纸、且正背两面必须从同一实体位置对齐的问题（样板 F-01 为 330×146 mm，A4 横向、每边留白 10 mm 时可用宽 277 mm，求得共同切位 s=165 mm）。按纸张可用宽度（A4–A0、横/竖向、每边 4–45 mm 留白，或直接指定可用宽），把两面每个文字/箭头的估测横向占区映射到同一实物坐标，在纸宽允许窗口内求一个两面都不割开图元的切位；横向行分隔线不在保护之列。实物切位 s 自 A 面左缘量起：A 面图内切 x=s，B 面按背面观看方向左右反向，图内切 x=W−s。每面按 1∶1 输出两片（共四片，各带真实毫米宽高与内联 SVG），同装配号的 A/B 片对应实物同一侧段——装配 1＝A 左片 [0,s] ↔ B 右图内片 [W−s,W]，装配 2＝A 右片 [s,W] ↔ B 左图内片 [0,W−s]；出片不需要再镜像。若没有共同切位，结果为 `glyph-blocked`，逐一枚举挡线的实际图元（面、指示行、图元种类、实际文字/箭头、图内范围与实物坐标挡住区间）并附两面红色挡区示意图，同时保留 A/B 整面 1∶1 校样页；若纸宽连两个半片都放不下，返回 `paper-width` 并给出最小可用宽 W/2，不伪造挡线图元。
+
 牌面复核工单单独存放在项目文件旁的同名 tickets 文件中。工单保存开单时的牌位与版面尺寸，之后单独记录当班检查结果与返工事项。可以下载 CSV 或签字用 HTML。
 
 ## 场馆与版本合同
@@ -31,4 +33,5 @@ npm start
 - 点位 ID 与印字各自独立。一个项目包含双向通道、一组标牌及其 A/B 面。每条箭头指向该安装点的一个相邻点。来路相同且终点相同的可见行若指向不同出口，重演在该点停止并列出来源。引到度数为一的错误终点视为错门，其他缺牌点视为断线。
 - 重演沿着正在看见的标牌继续。走过有牌点时用实际到达的上一点匹配牌面。整组扫描以每个有指示的来路与目标为独立起点。展馆通道不提供绕路或场外导航。
 - `GET /api/project` 读 `{revision, project}`。同格式 `PUT /api/project` 带预期版本；保存成功递增版本。 `POST /api/inspect` 读 `{project, start?}`，其中 `start` 使用 `{at, from, to}`，返回整组诊断、带 SVG 的各面版式和可选重演。`GET /proof.html?revision=N` 下载当前现场版整包；已被替换的版本返回冲突。
+- `POST /api/split` 读 `{project, split?}`（别名 `/api/split-plan`、`/api/sign-split`、`/api/seam`），`split` 取 `{id?, format?, orientation?, offset?, availableWidth?, clearance?}`，缺省选最宽标牌并按 A4 横向、留白 10 mm 计算。返回 `planSignSplit(project, options)`：成功含 `feasible:true`、`seam{position,aCutX,bCutX,minClearance}`、`segments`（含装配号、实物侧、`physicalRange` 与各面 `artworkRange`）、`pieces`（四片，含 `width/height/fileName/svg`）和 `diagram`；失败含 `reason:'glyph-blocked'|'paper-width'`、`blockers`、`covers` 与 `fullFaces`。`POST /api/split/file`（及上述别名的 `/file` 形式）返回可打印的拼切校样 HTML（成功为四片 1∶1 页，失败为挡线表、示意图加两整面校样页）。请求省略 `project` 时改用当前现场版，带 `revision` 时做版本校验；非法纸张、可用宽或牌号抛 `InvalidProject`，HTTP 为 422 `{error}`。核心实现是 `proof/split.js`，接缝命名兼容门面为 `proof/seam.js`，锁定合同的测试在 `test/split.test.js`。
 - 这里的字号、估测字宽和物理标尺用于校样。牌面落地前仍需实样检查字体、材质与可读距离。

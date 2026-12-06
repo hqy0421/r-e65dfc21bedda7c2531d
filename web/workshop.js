@@ -3,6 +3,7 @@ import { patrolSheet } from '../audit/patrol-sheet.js';
 import { arrangePlateBatch, batchSheet } from '../proof/batch.js';
 import { estimateFixtures, fixturesSheet } from '../proof/fixtures.js';
 import { arrangeLocationTags, locationTagPreview, locationTags } from '../proof/location-tags.js';
+import { planSignSplit, splitSheet } from '../proof/split.js';
 import { ticketSheet } from '../proof/ticket-sheet.js';
 import { ticketCsv } from '../projects/tickets.js';
 import { inspect } from '../projects/workspace.js';
@@ -72,6 +73,27 @@ export function workshopHandler({ store, tickets, json, send, requestBody }) {
         });
       } else {
         json(response, 200, { ...result, revision: active.revision });
+      }
+      return true;
+    }
+    if (method === 'POST' && ['/api/split', '/api/split-plan', '/api/sign-split', '/api/seam'].includes(path) ||
+        method === 'POST' && ['/api/split/file', '/api/split-plan/file', '/api/sign-split/file', '/api/seam/file'].includes(path)) {
+      const body = await requestBody(request);
+      let project = body.project;
+      let revision = Number.isSafeInteger(body.revision) ? body.revision : 0;
+      if (!project) {
+        const active = await store.open();
+        if (body.revision !== undefined) version(active, body.revision);
+        project = active.project;
+        revision = active.revision;
+      }
+      const result = planSignSplit(validateProject(project), body.split ?? body.options ?? {});
+      if (path.endsWith('/file')) {
+        send(response, 200, 'text/html', splitSheet(result, revision), {
+          'content-disposition': 'attachment; filename="signsplit-split-sheet.html"',
+        });
+      } else {
+        json(response, 200, result);
       }
       return true;
     }
